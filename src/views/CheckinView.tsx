@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AttachmentLink } from '../components/AttachmentLink'
 import { appConfig } from '../config'
-import { fmt, initials } from '../lib/format'
+import { fmt, initials, normBusca } from '../lib/format'
 import { useRetiro } from '../store/RetiroContext'
 import { useActions } from '../store/useActions'
 import { ofertado, pago, statusPag, valorInscricao } from '../store/selectors'
@@ -43,7 +43,13 @@ export function CheckinView() {
   const narrow = s.narrow
   const compacto = appConfig.modoCompacto
   const seg = (on: boolean) => (on ? 'on' : '')
-  const busca = s.ciBusca.toLowerCase()
+  // Busca geral: ignora maiúsculas, acentos e pontuação, em todos os campos do inscrito.
+  const busca = normBusca(s.ciBusca)
+  const textoBusca = (p: (typeof s.inscritos)[number]) =>
+    normBusca(
+      [p.nome, p.lider, p.predio, p.conducao, p.tel, p.tipo, p.genero, p.vez, p.forma, p.quarto,
+        p.statusInscricao, p.cancelInfo, p.cortesiaMotivo, p.dataNascimento, p.idade].join(' '),
+    )
 
   // Prédios do evento (participantes + os que aparecem em inscrições).
   const prediosOpcoes = Array.from(
@@ -55,7 +61,7 @@ export function CheckinView() {
   const atv = inscritosBase.filter((p) => p.statusInscricao !== 'cancelada')
 
   const filtrados0 = inscritosBase.filter((p) => {
-    if (busca && !(p.nome.toLowerCase().includes(busca) || p.lider.toLowerCase().includes(busca))) return false
+    if (busca && !textoBusca(p).includes(busca)) return false
     if (s.ciTipo === 'servo' && p.tipo !== 'Servo') return false
     if (s.ciTipo === 'enc' && p.tipo !== 'Encontrista') return false
     // Período pela data da inscrição (YYYY-MM-DD de criadoEm).
@@ -139,7 +145,7 @@ export function CheckinView() {
             <circle cx="10" cy="10" r="7"></circle>
             <line x1="21" y1="21" x2="15" y2="15"></line>
           </svg>
-          <input placeholder="Buscar por nome ou líder…" value={s.ciBusca} onChange={(e) => patch({ ciBusca: e.target.value })} />
+          <input placeholder="Buscar por nome, líder, prédio, telefone…" value={s.ciBusca} onChange={(e) => patch({ ciBusca: e.target.value })} />
         </div>
         <div className="seg">
           <button className={seg(s.ciTipo === 'todos')} onClick={() => patch({ ciTipo: 'todos' })}>Todos</button>

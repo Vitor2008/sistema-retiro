@@ -23,6 +23,16 @@ export function initials(nome: string): string {
   return (p[0][0] + (p[p.length - 1][0] || '')).toUpperCase()
 }
 
+/** Normaliza texto para busca: minúsculo, sem acentos e sem pontuação/espaços
+ *  ("João S." → "joaos", "(11) 98765-4321" → "11987654321"). */
+export function normBusca(v: unknown): string {
+  return String(v ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+}
+
 /** Converte 'YYYY-MM-DD' em 'DD/MM/AA'. */
 export function fmtData(d: string | undefined | null): string {
   if (!d) return ''
