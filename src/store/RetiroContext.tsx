@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { stateRepository } from '../services/stateRepository'
-import { snapshotToPatch, toSnapshot } from '../services/sync/snapshot'
+import { snapshotToPatch, toSnapshot, type DomainSnapshot } from '../services/sync/snapshot'
 import { syncManager, type SyncStatus } from '../services/sync/syncManager'
 import type { AppState, Modal } from '../types'
 import { init, reducer } from './reducer'
@@ -96,6 +96,15 @@ export function RetiroProvider({ retiroId, children }: { retiroId: string; child
   useEffect(() => {
     if (bootstrapStarted.current) return
     bootstrapStarted.current = true
+    // Aplica o estado do banco e marca como sincronizado usando o snapshot no
+    // MESMO formato que o efeito de persistência vai comparar (toSnapshot do
+    // estado resultante). Marcar com o JSON cru do servidor — ordem de chaves
+    // ou campos extras diferentes — fazia o app reenviar tudo logo ao abrir.
+    const aplicarRemoto = (remote: DomainSnapshot) => {
+      const patch = snapshotToPatch(remote)
+      dispatch({ type: 'PATCH', patch })
+      syncManager.markSynced(toSnapshot({ ...stateRef.current, ...patch }))
+    }
     ;(async () => {
       if (syncManager.isOnline()) {
         if (syncManager.getMeta().dirty) {
@@ -109,8 +118,7 @@ export function RetiroProvider({ retiroId, children }: { retiroId: string; child
             const antes = JSON.stringify(toSnapshot(stateRef.current))
             const remote = await syncManager.pull()
             if (remote && JSON.stringify(toSnapshot(stateRef.current)) === antes) {
-              dispatch({ type: 'PATCH', patch: snapshotToPatch(remote) })
-              syncManager.markSynced(remote)
+              aplicarRemoto(remote)
             }
           }
         } else {
@@ -119,8 +127,7 @@ export function RetiroProvider({ retiroId, children }: { retiroId: string; child
           const mudouDuranteLoad = JSON.stringify(toSnapshot(stateRef.current)) !== antes
           if (remote && !mudouDuranteLoad) {
             // Aplica o estado do banco (fonte de verdade no load).
-            dispatch({ type: 'PATCH', patch: snapshotToPatch(remote) })
-            syncManager.markSynced(remote)
+            aplicarRemoto(remote)
             bootstrapped.current = true
           } else {
             // Banco vazio, ou o usuário alterou algo durante o load → sobe o local.

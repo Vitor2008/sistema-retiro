@@ -5,6 +5,13 @@
     <link rel="icon" type="image/jpeg" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>IMEL Cuiabá</title>
+    <script>
+      // Acorda o backend (Render hiberna) já na chegada do HTML, em paralelo ao
+      // download do JS — em vez de só depois que o app monta e faz a 1ª chamada.
+      ;(function (u) {
+        if (/^https?:\/\//.test(u)) fetch(u.replace(/\/$/, '') + '/health', { mode: 'no-cors' }).catch(function () {})
+      })('%VITE_API_URL%')
+    </script>
   </head>
   <body>
     <div id="root"></div>
