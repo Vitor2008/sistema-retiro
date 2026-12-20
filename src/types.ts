@@ -49,6 +49,22 @@ export type DormeChacara = '' | 'Sim' | 'Não'
 /** Quantas vezes o convidado já participou (campo do formulário público). */
 export type Vez = '' | '1ª Vez' | '2ª Vez' | '+ de 2'
 
+/** Pergunta extra (select) do formulário de inscrição, definida por evento. */
+export interface CampoExtra {
+  id: string
+  pergunta: string
+  opcoes: string[]
+  obrigatorio: boolean
+}
+
+/** Resposta a uma pergunta extra. Guarda o texto da pergunta para continuar
+ *  legível se ela for removida do evento. */
+export interface RespostaExtra {
+  id: string
+  pergunta: string
+  resposta: string
+}
+
 export interface Inscrito {
   id: string
   nome: string
@@ -84,6 +100,8 @@ export interface Inscrito {
   cortesiaMotivo?: string
   /** Presença no evento (presente/ausente). Independente do statusInscricao. */
   presente?: boolean
+  /** Respostas às perguntas extras do evento. */
+  respostasExtras?: RespostaExtra[]
 }
 
 export interface Quarto {
@@ -172,6 +190,16 @@ export interface Retiro {
   descricao: string
   /** Link de pagamento (cartão/checkout) exibido no formulário público. */
   linkPagamento: string
+  /** PIX próprio do evento. false/ausente = usa a chave e o QR Code padrão
+   *  (appConfig.formulario). */
+  pixProprio?: boolean
+  pixChave?: string
+  /** Identificação do recebedor exibida junto da chave (ex.: "CPF · Nubank"). */
+  pixInfo?: string
+  /** id do arquivo com a imagem do QR Code. */
+  pixQrId?: string | null
+  /** Perguntas extras (selects) do formulário de inscrição. */
+  camposExtras?: CampoExtra[]
   /** Textos do template do retiro no formulário público (título, descrição e
    *  versículo). Vazio = usa o texto padrão (appConfig.formulario). */
   formTitulo?: string
@@ -259,6 +287,11 @@ export interface ModalRetiro {
   tipoEvento: TipoEvento
   descricao: string
   linkPagamento: string
+  pixProprio: boolean
+  pixChave: string
+  pixInfo: string
+  pixQrId: string | null
+  camposExtras: CampoExtra[]
   bannerId: string | null
   formTitulo: string
   formDescricao: string
@@ -318,6 +351,8 @@ export interface ModalEditarInscricao {
   predio: string
   conducao: string
   forma: FormaPagamento
+  /** Respostas às perguntas extras: { [idDaPergunta]: opção }. */
+  respostas: Record<string, string>
 }
 /** Edição dos lançamentos de pagamento de uma inscrição (somente ADM). */
 export interface ModalEditarPagamento {

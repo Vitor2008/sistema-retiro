@@ -18,6 +18,7 @@ import {
   serial,
   text,
 } from 'drizzle-orm/pg-core'
+import type { CampoExtra, RespostaExtra } from '../types.js'
 
 /** Tipo bytea (conteúdo binário) mapeado para Buffer. */
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
@@ -45,6 +46,14 @@ export const retiros = pgTable('retiros', {
   descricao: text('descricao').notNull().default(''),
   /** Link de pagamento (cartão/checkout) exibido no formulário público. */
   linkPagamento: text('link_pagamento').notNull().default(''),
+  /** PIX próprio do evento (chave, identificação e imagem do QR). false = usa o
+   *  PIX padrão do app (config.formulario). */
+  pixProprio: boolean('pix_proprio').notNull().default(false),
+  pixChave: text('pix_chave').notNull().default(''),
+  pixInfo: text('pix_info').notNull().default(''),
+  pixQrId: text('pix_qr_id'),
+  /** Perguntas extras (selects) do formulário público. */
+  camposExtras: jsonb('campos_extras').$type<CampoExtra[]>().notNull().default([]),
   /** Textos do template do retiro no formulário público (título, descrição e
    *  versículo). Vazio = usa o texto padrão do app (config.formulario). */
   formTitulo: text('form_titulo').notNull().default(''),
@@ -156,6 +165,8 @@ export const inscritos = pgTable('inscritos', {
   cortesiaMotivo: text('cortesia_motivo').notNull().default(''),
   /** Presença no evento (check-in): independente do status da inscrição. */
   presente: boolean('presente').notNull().default(false),
+  /** Respostas às perguntas extras do evento. */
+  respostasExtras: jsonb('respostas_extras').$type<RespostaExtra[]>().notNull().default([]),
   /** Exclusão lógica (ISO). Inscrição excluída não volta a aparecer, mesmo que
    *  um aparelho desatualizado a reenvie no snapshot. */
   excluidoEm: text('excluido_em'),

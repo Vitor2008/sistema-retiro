@@ -31,6 +31,7 @@ function toDTO(row: InscritoRow, pags: PagamentoRow[]): Inscrito {
     cortesia: row.cortesia,
     cortesiaMotivo: row.cortesiaMotivo,
     presente: row.presente,
+    respostasExtras: row.respostasExtras,
     pagamentos: pags
       .sort((a, b) => a.ordem - b.ordem)
       .map((p) => ({
@@ -120,6 +121,7 @@ export const inscritoRepository = {
       cortesia: dto.cortesia ?? false,
       cortesiaMotivo: dto.cortesiaMotivo ?? '',
       presente: dto.presente ?? false,
+      respostasExtras: dto.respostasExtras ?? [],
     })
     await inserirPagamentos(dto.id, dto.pagamentos)
     return dto
@@ -150,6 +152,8 @@ export const inscritoRepository = {
         cortesia: dto.cortesia ?? false,
         cortesiaMotivo: dto.cortesiaMotivo ?? '',
         presente: dto.presente ?? false,
+        // Ausente (cliente desatualizado) = mantém as respostas gravadas.
+        respostasExtras: dto.respostasExtras,
       })
       .where(eq(inscritos.id, id))
     // pagamentos: substitui o conjunto (replace-all é suficiente aqui)

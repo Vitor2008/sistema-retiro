@@ -31,7 +31,11 @@ snapshotRoutes.get('/:retiroId', async (req, res, next) => {
 snapshotRoutes.put('/:retiroId', async (req, res, next) => {
   try {
     if (await semAcesso(req, res)) return
-    await snapshotService.save(req.params.retiroId, req.body as DomainSnapshot)
+    // Acessos que têm a página de Eventos (onde o PIX é configurado). Evita que um
+    // aparelho do check-in com cache antigo devolva o PIX anterior.
+    const acessos = req.user!.acessos ?? []
+    const podeEditarPix = acessos.includes('adm') || acessos.includes('financeiro')
+    await snapshotService.save(req.params.retiroId, req.body as DomainSnapshot, podeEditarPix)
     res.json({ ok: true })
   } catch (e) {
     next(e)

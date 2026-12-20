@@ -6,8 +6,8 @@ import type { DomainSnapshot } from '../types.js'
 export const snapshotService = {
   load: (retiroId: string) => snapshotRepository.loadAll(retiroId),
 
-  async save(retiroId: string, snap: DomainSnapshot): Promise<void> {
+  async save(retiroId: string, snap: DomainSnapshot, podeEditarPix: boolean): Promise<void> {
     if (!snap || !snap.retiro) throw new Error('Snapshot inválido: retiro ausente.')
-    await snapshotRepository.replaceAll(retiroId, snap)
+    await snapshotRepository.replaceAll(retiroId, snap, podeEditarPix)
   },
 }

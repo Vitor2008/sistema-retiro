@@ -48,7 +48,8 @@ export function CheckinView() {
   const textoBusca = (p: (typeof s.inscritos)[number]) =>
     normBusca(
       [p.nome, p.lider, p.predio, p.conducao, p.tel, p.tipo, p.genero, p.vez, p.forma, p.quarto,
-        p.statusInscricao, p.cancelInfo, p.cortesiaMotivo, p.dataNascimento, p.idade].join(' '),
+        p.statusInscricao, p.cancelInfo, p.cortesiaMotivo, p.dataNascimento, p.idade,
+        ...(p.respostasExtras ?? []).map((r) => r.resposta)].join(' '),
     )
 
   // Prédios do evento (participantes + os que aparecem em inscrições).

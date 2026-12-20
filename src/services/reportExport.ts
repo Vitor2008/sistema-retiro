@@ -7,6 +7,7 @@
 // ============================================================================
 
 import type ExcelJS from 'exceljs'
+import { respostasDoInscrito } from '../lib/camposExtras'
 import type { AppConfig, AppState } from '../types'
 import {
   ativos,
@@ -161,6 +162,12 @@ export async function exportPrestacaoContas(
 
   // --------------------------------------------------------------- Check-in ---
   const checkin = wb.addWorksheet('Check-in')
+  // Uma coluna por pergunta extra — as do evento e as já removidas que têm resposta.
+  const perguntas = Array.from(
+    new Map(
+      confirmados.flatMap((p) => respostasDoInscrito(state.retiro, p)).map((r) => [r.id, r.pergunta]),
+    ),
+  )
   checkin.columns = [
     { width: 26 }, // Inscrito
     { width: 12 }, // Tipo
@@ -180,6 +187,7 @@ export async function exportPrestacaoContas(
     { width: 40 }, // Observação
     { width: 12 }, // Presença
     { width: 14 }, // Dorme na chácara (servos)
+    ...perguntas.map(() => ({ width: 24 })),
   ]
   const ch = checkin.addRow([
     'Inscrito',
@@ -200,6 +208,7 @@ export async function exportPrestacaoContas(
     'Observação',
     'Presença',
     'Dorme na chácara',
+    ...perguntas.map(([, pergunta]) => pergunta),
   ])
   styleHeader(ch)
   confirmados
@@ -228,6 +237,7 @@ export async function exportPrestacaoContas(
         obs,
         p.presente ? 'Presente' : 'Ausente',
         p.tipo === 'Servo' ? p.dormeChacara ?? '' : '',
+        ...perguntas.map(([id]) => p.respostasExtras?.find((r) => r.id === id)?.resposta ?? ''),
       ])
       // Pago / Oferta / Saldo → colunas 13, 14, 15.
       ;[13, 14, 15].forEach((c) => (r.getCell(c).numFmt = MONEY))

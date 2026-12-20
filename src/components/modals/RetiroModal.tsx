@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { FileDropField } from '../FileDropField'
 import { ConteudoEvento, Hero } from '../FormularioTopo'
+import { CamposExtrasEditor } from './CamposExtrasEditor'
 import { appConfig } from '../../config'
 import { useViewport } from '../../hooks/useViewport'
 import { fmtData } from '../../lib/format'
+import { limparCamposExtras } from '../../lib/camposExtras'
 import { fileService } from '../../services/fileService'
 import { useRetiro } from '../../store/RetiroContext'
 import { useRetiroSelection } from '../../store/RetiroSelection'
@@ -24,8 +26,8 @@ const CAMPOS_FORM: { key: keyof ModalRetiro; label: string }[] = [
   { key: 'mostrarLider', label: 'Quem lhe convidou? (líder)' },
 ]
 
-/** URL local (object URL) do banner — resolve o blob local/servidor. */
-function useBannerUrl(bannerId: string | null): string | null {
+/** URL local (object URL) de uma imagem (banner ou QR Code) — resolve o blob local/servidor. */
+function useImagemUrl(bannerId: string | null): string | null {
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
     setUrl(null)
@@ -50,7 +52,7 @@ function useBannerUrl(bannerId: string | null): string | null {
 
 /** Miniatura do banner atual. */
 function BannerPreview({ bannerId }: { bannerId: string }) {
-  const url = useBannerUrl(bannerId)
+  const url = useImagemUrl(bannerId)
   if (!url) return null
   return (
     <img
@@ -67,7 +69,8 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
   const { criarRetiro } = useRetiroSelection()
   const [salvando, setSalvando] = useState(false)
   const { narrow } = useViewport()
-  const bannerUrl = useBannerUrl(modal.bannerId)
+  const bannerUrl = useImagemUrl(modal.bannerId)
+  const qrUrl = useImagemUrl(modal.pixQrId)
 
   // Pré-visualização do topo do formulário público com o que está sendo editado.
   const max = Number(modal.max) || 0
@@ -104,6 +107,15 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
       toast('Informe o nome do evento.')
       return
     }
+    if (modal.pixProprio && !modal.pixChave.trim()) {
+      toast('Informe a chave PIX do evento ou escolha o PIX padrão.')
+      return
+    }
+    const camposExtras = limparCamposExtras(modal.camposExtras)
+    if (camposExtras.some((c) => !c.pergunta || c.opcoes.length < 2)) {
+      toast('Cada pergunta extra precisa do texto e de pelo menos 2 opções.')
+      return
+    }
     if (!modal.novo) {
       salvarRetiro()
       return
@@ -122,6 +134,11 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
         tipo: modal.tipoEvento,
         descricao: modal.descricao,
         linkPagamento: modal.linkPagamento,
+        pixProprio: modal.pixProprio,
+        pixChave: modal.pixChave.trim(),
+        pixInfo: modal.pixInfo.trim(),
+        pixQrId: modal.pixQrId,
+        camposExtras,
         bannerId: modal.bannerId,
         formTitulo: modal.formTitulo.trim(),
         formDescricao: modal.formDescricao.trim(),
@@ -299,6 +316,86 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
             >
               Remover banner
             </button>
+          )}
+        </div>
+
+        <CamposExtrasEditor campos={modal.camposExtras} onChange={(camposExtras) => patchModal({ camposExtras })} />
+
+        <div>
+          <label style={label}>PIX para recebimento</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              aria-pressed={!modal.pixProprio}
+              className={'btn btn-sm ' + (!modal.pixProprio ? 'btn-primary' : 'btn-default')}
+              style={{ flex: 1, justifyContent: 'center' }}
+              onClick={() => patchModal({ pixProprio: false })}
+            >
+              PIX padrão
+            </button>
+            <button
+              type="button"
+              aria-pressed={modal.pixProprio}
+              className={'btn btn-sm ' + (modal.pixProprio ? 'btn-primary' : 'btn-default')}
+              style={{ flex: 1, justifyContent: 'center' }}
+              onClick={() => patchModal({ pixProprio: true })}
+            >
+              Outro PIX neste evento
+            </button>
+          </div>
+          {!modal.pixProprio ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, fontSize: 12, color: 'var(--fg-muted)' }}>
+              {appConfig.formulario.qrCodeUrl && (
+                <img src={appConfig.formulario.qrCodeUrl} alt="QR Code PIX padrão" style={{ width: 64, height: 64, objectFit: 'contain' }} />
+              )}
+              <div>
+                <div className="mono" style={{ fontWeight: 600, color: 'var(--fg-default)' }}>{appConfig.formulario.pixChave}</div>
+                {appConfig.formulario.pixInfo}
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--border-default)', borderRadius: 8, padding: 12, marginTop: 8 }}>
+              <div>
+                <label style={label} htmlFor="evento-pix-chave">Chave PIX</label>
+                <input
+                  id="evento-pix-chave"
+                  className="input"
+                  value={modal.pixChave}
+                  onChange={(e) => patchModal({ pixChave: e.target.value })}
+                  placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+                />
+              </div>
+              <div>
+                <label style={label} htmlFor="evento-pix-info">Identificação do recebedor (opcional)</label>
+                <input
+                  id="evento-pix-info"
+                  className="input"
+                  value={modal.pixInfo}
+                  onChange={(e) => patchModal({ pixInfo: e.target.value })}
+                  placeholder="Ex.: Maria Silva · Nubank"
+                />
+              </div>
+              <div>
+                <div style={label}>Imagem do QR Code (opcional)</div>
+                {qrUrl && (
+                  <img src={qrUrl} alt="QR Code PIX do evento" style={{ display: 'block', width: 140, height: 140, objectFit: 'contain', marginBottom: 8 }} />
+                )}
+                <FileDropField
+                  accept="image/*"
+                  label={modal.pixQrId ? 'Trocar imagem do QR Code' : 'Anexar imagem do QR Code'}
+                  onFile={(a) => a && patchModal({ pixQrId: a.fileId })}
+                />
+                {modal.pixQrId ? (
+                  <button type="button" className="btn btn-default btn-xs" style={{ marginTop: 8 }} onClick={() => patchModal({ pixQrId: null })}>
+                    Remover QR Code
+                  </button>
+                ) : (
+                  <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>
+                    Sem a imagem, o formulário mostra só a chave.
+                  </div>
+                )}
+              </div>
+            </div>
           )}
         </div>
 
