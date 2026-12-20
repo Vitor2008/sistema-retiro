@@ -7,6 +7,7 @@
 import { appConfig } from '../config'
 import { DIAS_ESCALA, FRENTE_INFO } from '../escalaConfig'
 import { fmt, stampAgora, stampDia, uid } from '../lib/format'
+import { limparCamposExtras, respostasDoInscrito } from '../lib/camposExtras'
 import { apiClient, ApiError } from '../services/api/apiClient'
 import { exportPrestacaoContas } from '../services/reportExport'
 import type {
@@ -469,6 +470,11 @@ export function useActions() {
         tipo: m.tipoEvento,
         descricao: m.descricao,
         linkPagamento: m.linkPagamento,
+        pixProprio: m.pixProprio,
+        pixChave: m.pixChave.trim(),
+        pixInfo: m.pixInfo.trim(),
+        pixQrId: m.pixQrId,
+        camposExtras: limparCamposExtras(m.camposExtras),
         bannerId: m.bannerId,
         formTitulo: m.formTitulo.trim(),
         formDescricao: m.formDescricao.trim(),
@@ -663,6 +669,9 @@ export function useActions() {
               predio: m.predio,
               conducao: m.conducao,
               forma: m.forma,
+              respostasExtras: respostasDoInscrito(s.retiro, x)
+                .map((r) => ({ ...r, resposta: m.respostas[r.id] ?? r.resposta }))
+                .filter((r) => r.resposta),
             }
           : x,
       ),

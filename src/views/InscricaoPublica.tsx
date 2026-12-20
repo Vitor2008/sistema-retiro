@@ -14,7 +14,7 @@ import { Loader } from '../components/Loader'
 import { Cartao, ConteudoEvento, Hero } from '../components/FormularioTopo'
 import { appConfig } from '../config'
 import { fmt, fmtData } from '../lib/format'
-import type { DormeChacara, FormaPagamento, Genero, TipoInscricao, Vez } from '../types'
+import type { CampoExtra, DormeChacara, FormaPagamento, Genero, TipoInscricao, Vez } from '../types'
 
 const BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3001/api'
@@ -30,6 +30,9 @@ interface RetiroPublico {
   tipo: string
   descricao: string
   linkPagamento: string
+  /** PIX próprio do evento; null/ausente = PIX padrão do app. */
+  pix?: { chave: string; info: string; qrId: string | null } | null
+  camposExtras?: CampoExtra[]
   /** Textos do template (vazio = padrão do app). */
   formTitulo?: string
   formDescricao?: string
@@ -65,6 +68,8 @@ interface FormState {
   predio: string
   conducao: string
   forma: FormaPagamento
+  /** Respostas às perguntas extras: { [idDaPergunta]: opção }. */
+  respostas: Record<string, string>
 }
 
 const formInicial: FormState = {
@@ -80,6 +85,7 @@ const formInicial: FormState = {
   predio: '',
   conducao: '',
   forma: '',
+  respostas: {},
 }
 
 type Fase = 'carregando' | 'erro' | 'fechado' | 'aberto' | 'enviado'
@@ -142,8 +148,19 @@ export function InscricaoPublica() {
     }
   }
 
+  // PIX próprio do evento ou o padrão. Se o próprio não tem QR, nenhum é exibido
+  // (o QR padrão levaria o pagamento para outra conta).
+  const pix = retiro?.pix
+    ? {
+        chave: retiro.pix.chave,
+        info: retiro.pix.info,
+        qrUrl: retiro.pix.qrId ? `${BASE_URL}/public/banner/${encodeURIComponent(retiro.pix.qrId)}` : '',
+      }
+    : { chave: cfg.pixChave, info: cfg.pixInfo, qrUrl: cfg.qrCodeUrl }
+  const camposExtras = retiro?.camposExtras ?? []
+
   const copiarPix = () => {
-    navigator.clipboard?.writeText(cfg.pixChave).catch(() => {})
+    navigator.clipboard?.writeText(pix.chave).catch(() => {})
     setPixCopiado(true)
     setTimeout(() => setPixCopiado(false), 2000)
   }
@@ -164,6 +181,7 @@ export function InscricaoPublica() {
     if (retiro?.mostrarLider !== false && !form.lider.trim()) e.lider = true
     if (retiro?.mostrarPredio !== false && !form.predio) e.predio = true
     if (retiro?.mostrarConducao !== false && !form.conducao) e.conducao = true
+    for (const c of camposExtras) if (c.obrigatorio && !form.respostas[c.id]) e['extra:' + c.id] = true
     if (!form.forma) e.forma = true
     setErros(e)
     return Object.keys(e).length === 0
@@ -193,6 +211,7 @@ export function InscricaoPublica() {
           predio: form.predio,
           conducao: form.conducao,
           forma: form.forma,
+          respostasExtras: form.respostas,
           comprovanteId,
         }),
       })
@@ -418,6 +437,19 @@ export function InscricaoPublica() {
                       </select>
                     </Campo>
                   )}
+
+                  {/* Perguntas extras definidas pelo adm para este evento. */}
+                  {camposExtras.map((c) => (
+                    <Campo key={c.id} label={c.pergunta + (c.obrigatorio ? ' *' : '')} erro={erros['extra:' + c.id] ? 'Selecione uma opção.' : ''}>
+                      <select className="input" aria-label={c.pergunta} value={form.respostas[c.id] ?? ''}
+                        onChange={(e) => setF({ respostas: { ...form.respostas, [c.id]: e.target.value } })}>
+                        <option value="">Selecione…</option>
+                        {c.opcoes.map((o) => (
+                          <option key={o} value={o}>{o}</option>
+                        ))}
+                      </select>
+                    </Campo>
+                  ))}
                 </div>
               </Cartao>
             </div>
@@ -440,20 +472,20 @@ export function InscricaoPublica() {
                 {form.forma === 'Pix' && (
                   <div style={{ background: 'var(--bg-app)', border: '1px solid var(--border-default)', borderRadius: 8, padding: '12px 14px', marginTop: 14 }}>
                     <div style={{ fontSize: 12, color: 'var(--fg-muted)', marginBottom: 4 }}>
-                      Chave PIX {cfg.pixInfo ? `(${cfg.pixInfo})` : ''}
+                      Chave PIX {pix.info ? `(${pix.info})` : ''}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span className="mono" style={{ fontSize: 14, fontWeight: 600, flex: 1, wordBreak: 'break-all' }}>{cfg.pixChave}</span>
+                      <span className="mono" style={{ fontSize: 14, fontWeight: 600, flex: 1, wordBreak: 'break-all' }}>{pix.chave}</span>
                       <button className="btn btn-default btn-xs" style={{ flexShrink: 0 }} onClick={copiarPix}>
                         {pixCopiado ? 'Copiado!' : 'Copiar'}
                       </button>
                     </div>
-                    {cfg.qrCodeUrl && (
+                    {pix.qrUrl && (
                       <div style={{ textAlign: 'center', marginTop: 12 }}>
                         <div style={{ fontSize: 12, color: 'var(--fg-muted)', marginBottom: 6 }}>
                           Aponte a câmera do celular para o QR Code
                         </div>
-                        <img src={cfg.qrCodeUrl} alt="QR Code PIX" style={{ width: 200, height: 200, objectFit: 'contain' }} />
+                        <img src={pix.qrUrl} alt="QR Code PIX" style={{ width: 200, height: 200, objectFit: 'contain' }} />
                       </div>
                     )}
                   </div>

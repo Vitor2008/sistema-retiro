@@ -121,6 +121,27 @@ export function EditarInscricaoModal({ modal }: { modal: ModalEditarInscricao })
           </div>
         </div>
 
+        {(state.retiro.camposExtras ?? []).map((c) => {
+          const atual = modal.respostas[c.id] ?? ''
+          // Mantém visível uma resposta cuja opção já foi removida do evento.
+          const opcoes = atual && !c.opcoes.includes(atual) ? [atual, ...c.opcoes] : c.opcoes
+          return (
+            <div key={c.id}>
+              <label style={label}>{c.pergunta}</label>
+              <select
+                className="input"
+                value={atual}
+                onChange={(e) => set({ respostas: { ...modal.respostas, [c.id]: e.target.value } })}
+              >
+                <option value="">Selecione…</option>
+                {opcoes.map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
+              </select>
+            </div>
+          )
+        })}
+
         <div>
           <label style={label}>Valor da inscrição (R$)</label>
           <input

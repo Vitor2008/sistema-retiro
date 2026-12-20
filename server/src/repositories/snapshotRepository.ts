@@ -15,6 +15,7 @@ import {
   vendaItens,
   vendas,
 } from '../db/schema.js'
+import { normalizarCamposExtras } from '../services/camposExtras.js'
 import type { DomainSnapshot } from '../types.js'
 import { coordenacaoRepository } from './coordenacaoRepository.js'
 import { despesaRepository } from './despesaRepository.js'
@@ -87,7 +88,7 @@ export const snapshotRepository = {
 
   /** Substitui o estado de UM retiro (transacional, last-write-wins). Prédios
    *  NÃO são tocados aqui (são persistentes, geridos por endpoint próprio). */
-  async replaceAll(retiroId: string, snap: DomainSnapshot): Promise<void> {
+  async replaceAll(retiroId: string, snap: DomainSnapshot, podeEditarPix: boolean): Promise<void> {
     await db.transaction(async (tx) => {
       // Limpa apenas o que é deste retiro. vendaItens e pagamentos caem por
       // cascata (FK) ao apagar vendas/inscritos.
@@ -116,6 +117,12 @@ export const snapshotRepository = {
           tipo: r.tipo,
           descricao: r.descricao,
           linkPagamento: r.linkPagamento,
+          // O PIX define para onde vai o dinheiro: só muda por quem edita eventos.
+          // Nos demais casos (ou campo ausente) mantém o que está gravado.
+          ...(podeEditarPix
+            ? { pixProprio: r.pixProprio, pixChave: r.pixChave, pixInfo: r.pixInfo, pixQrId: r.pixQrId }
+            : {}),
+          camposExtras: r.camposExtras ? normalizarCamposExtras(r.camposExtras) : undefined,
           formTitulo: r.formTitulo ?? '',
           formDescricao: r.formDescricao ?? '',
           formVersiculo: r.formVersiculo ?? '',
@@ -182,6 +189,8 @@ export const snapshotRepository = {
           cortesia: p.cortesia ?? false,
           cortesiaMotivo: p.cortesiaMotivo ?? '',
           presente: p.presente ?? false,
+          // Ausente (aparelho com versão antiga em cache) = mantém o que está gravado.
+          respostasExtras: p.respostasExtras,
         }
         // No update, NÃO sobrescreve criadoEm (preserva a data original da inscrição).
         const { criadoEm: _ce, ...setSemCriadoEm } = row

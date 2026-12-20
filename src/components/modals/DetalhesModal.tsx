@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { isAdmin } from '../../acessos'
 import { AttachmentLink } from '../AttachmentLink'
 import { FileDropField } from '../FileDropField'
+import { respostasDoInscrito } from '../../lib/camposExtras'
 import { fmt, initials } from '../../lib/format'
 import { useAuth } from '../../store/AuthContext'
 import { useRetiro } from '../../store/RetiroContext'
@@ -151,6 +152,9 @@ export function DetalhesModal({ modal }: { modal: ModalDetalhes }) {
         <Campo label="Condução" valor={p.conducao} />
         <Campo label="Forma de pagamento" valor={p.forma} />
         {p.quarto && <Campo label="Quarto" valor={p.quarto} />}
+        {respostasDoInscrito(state.retiro, p).map((r) => (
+          <Campo key={r.id} label={r.pergunta} valor={r.resposta} />
+        ))}
         <Campo label="Inscrição feita em" valor={dataInscricao} />
       </div>
 
@@ -322,6 +326,7 @@ export function DetalhesModal({ modal }: { modal: ModalDetalhes }) {
                 predio: p.predio,
                 conducao: p.conducao,
                 forma: p.forma,
+                respostas: Object.fromEntries((p.respostasExtras ?? []).map((r) => [r.id, r.resposta])),
               })
             }
           >

@@ -13,6 +13,22 @@ export interface Pagamento {
   dataPrevista?: string | null
 }
 
+/** Pergunta extra (select) do formulário de inscrição, definida por evento. */
+export interface CampoExtra {
+  id: string
+  pergunta: string
+  opcoes: string[]
+  obrigatorio: boolean
+}
+
+/** Resposta a uma pergunta extra. Guarda o texto da pergunta para continuar
+ *  legível se ela for removida do evento. */
+export interface RespostaExtra {
+  id: string
+  pergunta: string
+  resposta: string
+}
+
 export interface Inscrito {
   id: string
   nome: string
@@ -42,6 +58,8 @@ export interface Inscrito {
   cortesiaMotivo?: string
   /** Presença no evento — independente do status da inscrição. */
   presente?: boolean
+  /** Respostas às perguntas extras do evento. */
+  respostasExtras?: RespostaExtra[]
   pagamentos: Pagamento[]
 }
 
@@ -126,6 +144,15 @@ export interface Retiro {
   tipo: string
   descricao: string
   linkPagamento: string
+  /** PIX próprio do evento. false = usa a chave e o QR Code padrão do app. */
+  pixProprio: boolean
+  pixChave: string
+  /** Identificação do recebedor exibida junto da chave (ex.: "CPF · Nubank"). */
+  pixInfo: string
+  /** id do arquivo com a imagem do QR Code. */
+  pixQrId: string | null
+  /** Perguntas extras (selects) do formulário de inscrição. */
+  camposExtras: CampoExtra[]
   /** Textos do template do retiro no formulário (vazio = texto padrão). */
   formTitulo: string
   formDescricao: string

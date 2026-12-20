@@ -1,6 +1,7 @@
 import { retiroRepository } from '../repositories/retiroRepository.js'
 import { categoriaRepository, conducaoRepository } from '../repositories/listaRepository.js'
 import type { Retiro } from '../types.js'
+import { normalizarCamposExtras } from './camposExtras.js'
 import type { TokenPayload } from './authService.js'
 
 function uid(): string {
@@ -63,6 +64,8 @@ export const retiroService = {
   /** Cria um retiro e semeia as listas padrão (categorias e conduções). */
   async create(input: Partial<Retiro>): Promise<Retiro> {
     if (!input.nome?.trim()) throw new Error('Informe o nome do retiro.')
+    if (input.pixProprio && !String(input.pixChave ?? '').trim())
+      throw new Error('Informe a chave PIX do evento.')
     const id = uid()
     const slug = await slugUnico(slugify(input.nome))
     const retiro: Retiro = {
@@ -78,6 +81,11 @@ export const retiroService = {
       tipo: input.tipo === 'avulso' ? 'avulso' : 'retiro',
       descricao: input.descricao ?? '',
       linkPagamento: input.linkPagamento ?? '',
+      pixProprio: !!input.pixProprio,
+      pixChave: String(input.pixChave ?? '').trim(),
+      pixInfo: String(input.pixInfo ?? '').trim(),
+      pixQrId: input.pixQrId ?? null,
+      camposExtras: normalizarCamposExtras(input.camposExtras),
       formTitulo: input.formTitulo ?? '',
       formDescricao: input.formDescricao ?? '',
       formVersiculo: input.formVersiculo ?? '',

@@ -187,6 +187,7 @@ export function RetirosView() {
   const abrirNovoRetiro = () =>
     setModal({
       type: 'retiro', novo: true, nome: '', inicio: '', fim: '', valor: '260', max: '45', local: '', saida: '', tipoEvento: 'retiro', descricao: '', linkPagamento: '', bannerId: null,
+      pixProprio: false, pixChave: '', pixInfo: '', pixQrId: null, camposExtras: [],
       formTitulo: appConfig.formulario.subtitulo,
       formDescricao: appConfig.formulario.descricao,
       formVersiculo: appConfig.formulario.versiculo,
@@ -214,6 +215,11 @@ export function RetirosView() {
       tipoEvento: state.retiro.tipo,
       descricao: state.retiro.descricao,
       linkPagamento: state.retiro.linkPagamento,
+      pixProprio: !!state.retiro.pixProprio,
+      pixChave: state.retiro.pixChave ?? '',
+      pixInfo: state.retiro.pixInfo ?? '',
+      pixQrId: state.retiro.pixQrId ?? null,
+      camposExtras: state.retiro.camposExtras ?? [],
       bannerId: state.retiro.bannerId,
       // Mostra o texto em uso: o personalizado ou, se vazio, o padrão.
       formTitulo: state.retiro.formTitulo || appConfig.formulario.subtitulo,

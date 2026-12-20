@@ -15,7 +15,8 @@ import { conducaoRepository, lideresRepository } from '../repositories/listaRepo
 import { lojaRepository } from '../repositories/lojaRepository.js'
 import { retiroRepository } from '../repositories/retiroRepository.js'
 import { inscritoService } from '../services/inscritoService.js'
-import type { Inscrito, LojaPedido } from '../types.js'
+import { validarRespostasExtras } from '../services/camposExtras.js'
+import type { Inscrito, LojaPedido, RespostaExtra } from '../types.js'
 
 export const publicRoutes = Router()
 
@@ -57,6 +58,9 @@ publicRoutes.get('/retiro/:slug', async (req, res, next) => {
       tipo: r.tipo,
       descricao: r.descricao,
       linkPagamento: r.linkPagamento,
+      // null = o formulário usa o PIX padrão do app.
+      pix: r.pixProprio && r.pixChave ? { chave: r.pixChave, info: r.pixInfo, qrId: r.pixQrId } : null,
+      camposExtras: r.camposExtras,
       formTitulo: r.formTitulo,
       formDescricao: r.formDescricao,
       formVersiculo: r.formVersiculo,
@@ -288,6 +292,12 @@ publicRoutes.post('/inscricao/:slug', async (req, res, next) => {
     if (r.mostrarPredio && !predio) return res.status(400).json({ error: 'Selecione o prédio.' })
     if (r.mostrarConducao && !conducao) return res.status(400).json({ error: 'Selecione a condução.' })
     if (!forma) return res.status(400).json({ error: 'Selecione a forma de pagamento.' })
+    let respostasExtras: RespostaExtra[]
+    try {
+      respostasExtras = validarRespostasExtras(r.camposExtras, b.respostasExtras)
+    } catch (e) {
+      return res.status(400).json({ error: (e as Error).message })
+    }
 
     const inscrito: Inscrito = {
       id: 'p' + Date.now() + Math.floor(Math.random() * 1000),
@@ -311,6 +321,7 @@ publicRoutes.post('/inscricao/:slug', async (req, res, next) => {
       comprovanteId,
       quarto: null,
       criadoEm: new Date().toISOString(),
+      respostasExtras,
       pagamentos: [],
     }
     await inscritoService.create(inscrito, r.id)
