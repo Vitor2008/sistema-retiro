@@ -17,6 +17,9 @@ export interface Pagamento {
 export interface CampoExtra {
   id: string
   pergunta: string
+  /** Como o inscrito responde. Ausente = 'select' (perguntas antigas). */
+  tipo?: 'select' | 'texto'
+  /** Vazio quando a resposta é em texto. */
   opcoes: string[]
   obrigatorio: boolean
 }

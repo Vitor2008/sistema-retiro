@@ -1,3 +1,4 @@
+import { MAX_RESPOSTA_TEXTO } from '../../lib/camposExtras'
 import { useRetiro } from '../../store/RetiroContext'
 import { useActions } from '../../store/useActions'
 import type { DormeChacara, FormaPagamento, Genero, ModalEditarInscricao, TipoInscricao, Vez } from '../../types'
@@ -128,6 +129,16 @@ export function EditarInscricaoModal({ modal }: { modal: ModalEditarInscricao })
           return (
             <div key={c.id}>
               <label style={label}>{c.pergunta}</label>
+              {c.tipo === 'texto' ? (
+                <textarea
+                  className="input"
+                  style={{ minHeight: 60, resize: 'vertical', fontFamily: 'inherit' }}
+                  aria-label={c.pergunta}
+                  maxLength={MAX_RESPOSTA_TEXTO}
+                  value={atual}
+                  onChange={(e) => set({ respostas: { ...modal.respostas, [c.id]: e.target.value } })}
+                />
+              ) : (
               <select
                 className="input"
                 value={atual}
@@ -138,6 +149,7 @@ export function EditarInscricaoModal({ modal }: { modal: ModalEditarInscricao })
                   <option key={o} value={o}>{o}</option>
                 ))}
               </select>
+              )}
             </div>
           )
         })}

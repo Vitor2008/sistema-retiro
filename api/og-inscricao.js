@@ -51,7 +51,8 @@ export default async function handler(req, res) {
     if (ev) {
       // Nome só com emoji (ex.: "🔥") faz o WhatsApp ignorar o título; nesse
       // caso usa a 1ª linha da descrição do evento avulso.
-      const linhas = String(ev.tipo === 'avulso' ? ev.descricao || '' : '').split('\n').map((l) => l.trim()).filter(Boolean)
+      // Os marcadores de negrito (**trecho**) não aparecem na capa.
+      const linhas = String(ev.tipo === 'avulso' ? ev.descricao || '' : '').replace(/\*\*([\s\S]+?)\*\*/g, '$1').split('\n').map((l) => l.trim()).filter(Boolean)
       const nomeLegivel = /[\p{L}\p{N}]/u.test(ev.nome || '')
       const titulo = nomeLegivel ? ev.nome : linhas.shift() || PADRAO_TITULO
       const descricao = ev.tipo === 'avulso' ? linhas.join(' · ') || PADRAO_TITULO : ev.formTitulo || PADRAO_DESCRICAO

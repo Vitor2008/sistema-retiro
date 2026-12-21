@@ -84,11 +84,11 @@ function TelefoneWhatsApp({ tel }: { tel: string }) {
   )
 }
 
-function Campo({ label, valor }: { label: string; valor: React.ReactNode }) {
+function Campo({ label, valor, linhaInteira }: { label: string; valor: React.ReactNode; linhaInteira?: boolean }) {
   return (
-    <div>
+    <div style={linhaInteira ? { gridColumn: '1 / -1' } : undefined}>
       <div style={labelStyle}>{label}</div>
-      <div style={valorStyle}>{valor || '—'}</div>
+      <div style={linhaInteira ? { ...valorStyle, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } : valorStyle}>{valor || '—'}</div>
     </div>
   )
 }
@@ -153,7 +153,12 @@ export function DetalhesModal({ modal }: { modal: ModalDetalhes }) {
         <Campo label="Forma de pagamento" valor={p.forma} />
         {p.quarto && <Campo label="Quarto" valor={p.quarto} />}
         {respostasDoInscrito(state.retiro, p).map((r) => (
-          <Campo key={r.id} label={r.pergunta} valor={r.resposta} />
+          <Campo
+            key={r.id}
+            label={r.pergunta}
+            valor={r.resposta}
+            linhaInteira={state.retiro.camposExtras?.some((c) => c.id === r.id && c.tipo === 'texto')}
+          />
         ))}
         <Campo label="Inscrição feita em" valor={dataInscricao} />
       </div>
