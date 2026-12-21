@@ -1,9 +1,13 @@
 import type { CampoExtra, Inscrito, RespostaExtra, Retiro } from '../types'
 
-export function novoCampoExtra(): CampoExtra {
+/** Tamanho máximo de uma resposta em texto (o servidor aplica o mesmo limite). */
+export const MAX_RESPOSTA_TEXTO = 500
+
+export function novoCampoExtra(tipo: 'select' | 'texto'): CampoExtra {
   return {
     id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     pergunta: '',
+    tipo,
     opcoes: [],
     obrigatorio: true,
   }
@@ -14,7 +18,7 @@ export function limparCamposExtras(campos: CampoExtra[]): CampoExtra[] {
   return campos.map((c) => ({
     ...c,
     pergunta: c.pergunta.trim(),
-    opcoes: Array.from(new Set(c.opcoes.map((o) => o.trim()).filter(Boolean))),
+    opcoes: c.tipo === 'texto' ? [] : Array.from(new Set(c.opcoes.map((o) => o.trim()).filter(Boolean))),
   }))
 }
 

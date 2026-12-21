@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { FileDropField } from '../FileDropField'
 import { ConteudoEvento, Hero } from '../FormularioTopo'
+import { CampoComNegrito } from './CampoComNegrito'
 import { CamposExtrasEditor } from './CamposExtrasEditor'
 import { appConfig } from '../../config'
 import { useViewport } from '../../hooks/useViewport'
@@ -112,8 +113,8 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
       return
     }
     const camposExtras = limparCamposExtras(modal.camposExtras)
-    if (camposExtras.some((c) => !c.pergunta || c.opcoes.length < 2)) {
-      toast('Cada pergunta extra precisa do texto e de pelo menos 2 opções.')
+    if (camposExtras.some((c) => !c.pergunta || (c.tipo !== 'texto' && c.opcoes.length < 2))) {
+      toast('Cada pergunta extra precisa do enunciado e, se for lista, de pelo menos 2 opções.')
       return
     }
     if (!modal.novo) {
@@ -209,15 +210,13 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
             <input className="input" type="number" min="1" value={modal.max} onChange={(e) => patchModal({ max: e.target.value })} />
           </div>
         </div>
-        <div>
-          <label style={label}>Local (exibido no formulário público)</label>
-          <input className="input" value={modal.local} onChange={(e) => patchModal({ local: e.target.value })} placeholder="Ex.: Chácara da Igreja (detalhes enviados após a inscrição)" />
+        <div style={{ fontSize: 11, color: 'var(--fg-muted)' }}>
+          Para destacar um trecho nos textos abaixo, selecione-o e clique em <b>Negrito</b>. Ele fica entre ** no campo e
+          aparece em negrito no formulário.
         </div>
+        <CampoComNegrito label="Local (exibido no formulário público)" value={modal.local} onChange={(local) => patchModal({ local })} placeholder="Ex.: Chácara da Igreja (detalhes enviados após a inscrição)" />
         {modal.tipoEvento !== 'avulso' && (
-          <div>
-            <label style={label}>Ponto e horário de saída</label>
-            <input className="input" value={modal.saida} onChange={(e) => patchModal({ saida: e.target.value })} placeholder="Ex.: Sexta-feira, 20h, no Prédio do Areão" />
-          </div>
+          <CampoComNegrito label="Ponto e horário de saída" value={modal.saida} onChange={(saida) => patchModal({ saida })} placeholder="Ex.: Sexta-feira, 20h, no Prédio do Areão" />
         )}
 
         {modal.tipoEvento !== 'avulso' && (
@@ -229,24 +228,8 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
               <label style={label}>Título</label>
               <input className="input" value={modal.formTitulo} onChange={(e) => patchModal({ formTitulo: e.target.value })} />
             </div>
-            <div>
-              <label style={label}>Texto de apresentação</label>
-              <textarea
-                className="input"
-                style={{ minHeight: 100, resize: 'vertical', fontFamily: 'inherit' }}
-                value={modal.formDescricao}
-                onChange={(e) => patchModal({ formDescricao: e.target.value })}
-              />
-            </div>
-            <div>
-              <label style={label}>Versículo</label>
-              <textarea
-                className="input"
-                style={{ minHeight: 60, resize: 'vertical', fontFamily: 'inherit' }}
-                value={modal.formVersiculo}
-                onChange={(e) => patchModal({ formVersiculo: e.target.value })}
-              />
-            </div>
+            <CampoComNegrito label="Texto de apresentação" value={modal.formDescricao} onChange={(formDescricao) => patchModal({ formDescricao })} minHeight={100} />
+            <CampoComNegrito label="Versículo" value={modal.formVersiculo} onChange={(formVersiculo) => patchModal({ formVersiculo })} minHeight={60} />
             <div>
               <label style={label}>Referência do versículo</label>
               <input className="input" value={modal.formVersiculoRef} onChange={(e) => patchModal({ formVersiculoRef: e.target.value })} placeholder="Ex.: Jeremias 33:3" />
@@ -256,12 +239,11 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
 
         {modal.tipoEvento === 'avulso' && (
           <div>
-            <label style={label}>Descrição do evento (exibida no formulário público)</label>
-            <textarea
-              className="input"
-              style={{ minHeight: 130, resize: 'vertical', fontFamily: 'inherit' }}
+            <CampoComNegrito
+              label="Descrição do evento (exibida no formulário público)"
               value={modal.descricao}
-              onChange={(e) => patchModal({ descricao: e.target.value })}
+              onChange={(descricao) => patchModal({ descricao })}
+              minHeight={130}
               placeholder={'Escreva a descrição do evento.\nPode usar várias linhas — o que inclui, horários, orientações, etc.'}
             />
             <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>

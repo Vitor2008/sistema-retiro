@@ -13,6 +13,7 @@ import { useParams } from 'react-router-dom'
 import { Loader } from '../components/Loader'
 import { Cartao, ConteudoEvento, Hero } from '../components/FormularioTopo'
 import { appConfig } from '../config'
+import { MAX_RESPOSTA_TEXTO } from '../lib/camposExtras'
 import { fmt, fmtData } from '../lib/format'
 import type { CampoExtra, DormeChacara, FormaPagamento, Genero, TipoInscricao, Vez } from '../types'
 
@@ -68,7 +69,7 @@ interface FormState {
   predio: string
   conducao: string
   forma: FormaPagamento
-  /** Respostas às perguntas extras: { [idDaPergunta]: opção }. */
+  /** Respostas às perguntas extras: { [idDaPergunta]: resposta }. */
   respostas: Record<string, string>
 }
 
@@ -181,7 +182,7 @@ export function InscricaoPublica() {
     if (retiro?.mostrarLider !== false && !form.lider.trim()) e.lider = true
     if (retiro?.mostrarPredio !== false && !form.predio) e.predio = true
     if (retiro?.mostrarConducao !== false && !form.conducao) e.conducao = true
-    for (const c of camposExtras) if (c.obrigatorio && !form.respostas[c.id]) e['extra:' + c.id] = true
+    for (const c of camposExtras) if (c.obrigatorio && !form.respostas[c.id]?.trim()) e['extra:' + c.id] = true
     if (!form.forma) e.forma = true
     setErros(e)
     return Object.keys(e).length === 0
@@ -440,7 +441,13 @@ export function InscricaoPublica() {
 
                   {/* Perguntas extras definidas pelo adm para este evento. */}
                   {camposExtras.map((c) => (
-                    <Campo key={c.id} label={c.pergunta + (c.obrigatorio ? ' *' : '')} erro={erros['extra:' + c.id] ? 'Selecione uma opção.' : ''}>
+                    <Campo key={c.id} label={c.pergunta + (c.obrigatorio ? ' *' : '')} erro={erros['extra:' + c.id] ? (c.tipo === 'texto' ? 'Preencha este campo.' : 'Selecione uma opção.') : ''}>
+                      {c.tipo === 'texto' ? (
+                        <textarea className="input" aria-label={c.pergunta} maxLength={MAX_RESPOSTA_TEXTO} placeholder="Sua resposta"
+                          style={{ minHeight: 60, resize: 'vertical', fontFamily: 'inherit' }}
+                          value={form.respostas[c.id] ?? ''}
+                          onChange={(e) => setF({ respostas: { ...form.respostas, [c.id]: e.target.value } })} />
+                      ) : (
                       <select className="input" aria-label={c.pergunta} value={form.respostas[c.id] ?? ''}
                         onChange={(e) => setF({ respostas: { ...form.respostas, [c.id]: e.target.value } })}>
                         <option value="">Selecione…</option>
@@ -448,6 +455,7 @@ export function InscricaoPublica() {
                           <option key={o} value={o}>{o}</option>
                         ))}
                       </select>
+                      )}
                     </Campo>
                   ))}
                 </div>
