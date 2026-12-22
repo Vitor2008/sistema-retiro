@@ -122,6 +122,9 @@ export const snapshotRepository = {
           ...(podeEditarPix
             ? { pixProprio: r.pixProprio, pixChave: r.pixChave, pixInfo: r.pixInfo, pixQrId: r.pixQrId }
             : {}),
+          // Ausente (aparelho com versão antiga em cache) = mantém o que está gravado.
+          whatsappAtivo: r.whatsappAtivo,
+          whatsappLink: r.whatsappLink === undefined ? undefined : String(r.whatsappLink).trim(),
           camposExtras: r.camposExtras ? normalizarCamposExtras(r.camposExtras) : undefined,
           formTitulo: r.formTitulo ?? '',
           formDescricao: r.formDescricao ?? '',

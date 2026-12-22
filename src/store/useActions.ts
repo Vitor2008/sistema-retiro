@@ -474,6 +474,8 @@ export function useActions() {
         pixChave: m.pixChave.trim(),
         pixInfo: m.pixInfo.trim(),
         pixQrId: m.pixQrId,
+        whatsappAtivo: m.whatsappAtivo,
+        whatsappLink: m.whatsappLink.trim(),
         camposExtras: limparCamposExtras(m.camposExtras),
         bannerId: m.bannerId,
         formTitulo: m.formTitulo.trim(),

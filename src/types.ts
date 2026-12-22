@@ -201,6 +201,10 @@ export interface Retiro {
   pixInfo?: string
   /** id do arquivo com a imagem do QR Code. */
   pixQrId?: string | null
+  /** Grupo do WhatsApp: se ativo, a tela de inscrição finalizada mostra um
+   *  botão com o link do grupo. */
+  whatsappAtivo?: boolean
+  whatsappLink?: string
   /** Perguntas extras (selects) do formulário de inscrição. */
   camposExtras?: CampoExtra[]
   /** Textos do template do retiro no formulário público (título, descrição e
@@ -294,6 +298,8 @@ export interface ModalRetiro {
   pixChave: string
   pixInfo: string
   pixQrId: string | null
+  whatsappAtivo: boolean
+  whatsappLink: string
   camposExtras: CampoExtra[]
   bannerId: string | null
   formTitulo: string

@@ -60,6 +60,8 @@ publicRoutes.get('/retiro/:slug', async (req, res, next) => {
       linkPagamento: r.linkPagamento,
       // null = o formulário usa o PIX padrão do app.
       pix: r.pixProprio && r.pixChave ? { chave: r.pixChave, info: r.pixInfo, qrId: r.pixQrId } : null,
+      // null = sem botão do grupo do WhatsApp na tela de inscrição finalizada.
+      whatsappLink: r.whatsappAtivo && r.whatsappLink ? r.whatsappLink : null,
       camposExtras: r.camposExtras,
       formTitulo: r.formTitulo,
       formDescricao: r.formDescricao,

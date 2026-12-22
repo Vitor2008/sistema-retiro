@@ -52,6 +52,10 @@ export const retiros = pgTable('retiros', {
   pixChave: text('pix_chave').notNull().default(''),
   pixInfo: text('pix_info').notNull().default(''),
   pixQrId: text('pix_qr_id'),
+  /** Grupo do WhatsApp: se ativo, a tela de inscrição finalizada mostra um
+   *  botão com o link do grupo. */
+  whatsappAtivo: boolean('whatsapp_ativo').notNull().default(false),
+  whatsappLink: text('whatsapp_link').notNull().default(''),
   /** Perguntas extras (selects) do formulário público. */
   camposExtras: jsonb('campos_extras').$type<CampoExtra[]>().notNull().default([]),
   /** Textos do template do retiro no formulário público (título, descrição e

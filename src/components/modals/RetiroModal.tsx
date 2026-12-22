@@ -112,6 +112,11 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
       toast('Informe a chave PIX do evento ou escolha o PIX padrão.')
       return
     }
+    const whatsappLink = modal.whatsappLink.trim()
+    if (modal.whatsappAtivo && !/^https?:\/\/\S+$/i.test(whatsappLink)) {
+      toast('Informe o link do grupo do WhatsApp (começando com https://) ou desmarque a opção.')
+      return
+    }
     const camposExtras = limparCamposExtras(modal.camposExtras)
     if (camposExtras.some((c) => !c.pergunta || (c.tipo !== 'texto' && c.opcoes.length < 2))) {
       toast('Cada pergunta extra precisa do enunciado e, se for lista, de pelo menos 2 opções.')
@@ -139,6 +144,8 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
         pixChave: modal.pixChave.trim(),
         pixInfo: modal.pixInfo.trim(),
         pixQrId: modal.pixQrId,
+        whatsappAtivo: modal.whatsappAtivo,
+        whatsappLink,
         camposExtras,
         bannerId: modal.bannerId,
         formTitulo: modal.formTitulo.trim(),
@@ -393,6 +400,34 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
           <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>
             Se preenchido, aparece como botão “Pagar com cartão” no formulário público.
           </div>
+        </div>
+
+        <div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={modal.whatsappAtivo}
+              onChange={(e) => patchModal({ whatsappAtivo: e.target.checked })}
+              style={{ width: 16, height: 16, accentColor: 'var(--color-primary)' }}
+            />
+            Mostrar botão do grupo do WhatsApp ao finalizar a inscrição
+          </label>
+          {modal.whatsappAtivo && (
+            <div style={{ marginTop: 8 }}>
+              <label style={label} htmlFor="evento-whatsapp-link">Link do grupo do WhatsApp</label>
+              <input
+                id="evento-whatsapp-link"
+                className="input"
+                type="url"
+                value={modal.whatsappLink}
+                onChange={(e) => patchModal({ whatsappLink: e.target.value })}
+                placeholder="https://chat.whatsapp.com/..."
+              />
+              <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>
+                Aparece como botão “Entrar no grupo do WhatsApp” na mensagem de inscrição recebida.
+              </div>
+            </div>
+          )}
         </div>
 
         <div style={{ fontSize: 12, color: 'var(--fg-muted)' }}>

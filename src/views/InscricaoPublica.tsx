@@ -33,6 +33,8 @@ interface RetiroPublico {
   linkPagamento: string
   /** PIX próprio do evento; null/ausente = PIX padrão do app. */
   pix?: { chave: string; info: string; qrId: string | null } | null
+  /** Link do grupo do WhatsApp (botão na tela final); null/ausente = sem botão. */
+  whatsappLink?: string | null
   camposExtras?: CampoExtra[]
   /** Textos do template (vazio = padrão do app). */
   formTitulo?: string
@@ -284,6 +286,17 @@ export function InscricaoPublica() {
                 Sua inscrição está <b>pendente de confirmação</b>. A confirmação acontece no
                 check-in presencial do evento.
               </p>
+              {retiro?.whatsappLink && (
+                <a
+                  href={retiro.whatsappLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary"
+                  style={{ marginTop: 20, width: '100%', justifyContent: 'center', padding: 12, background: '#25D366', borderColor: '#25D366', color: '#fff' }}
+                >
+                  Entrar no grupo do WhatsApp
+                </a>
+              )}
               <button
                 className="btn btn-outline btn-sm"
                 style={{ marginTop: 20 }}

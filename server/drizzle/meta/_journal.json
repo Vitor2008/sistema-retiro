@@ -218,6 +218,13 @@
       "when": 1797786763741,
       "tag": "0030_busy_juggernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797959177677,
+      "tag": "0031_giant_killmonger",
+      "breakpoints": true
     }
   ]
 }

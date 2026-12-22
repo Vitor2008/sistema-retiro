@@ -23,6 +23,8 @@ function toDTO(row: Row): Retiro {
     pixChave: row.pixChave,
     pixInfo: row.pixInfo,
     pixQrId: row.pixQrId,
+    whatsappAtivo: row.whatsappAtivo,
+    whatsappLink: row.whatsappLink,
     camposExtras: row.camposExtras,
     formTitulo: row.formTitulo,
     formDescricao: row.formDescricao,
