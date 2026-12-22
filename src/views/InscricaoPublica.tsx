@@ -484,13 +484,22 @@ export function InscricaoPublica() {
                           value={form.respostas[c.id] ?? ''}
                           onChange={(e) => setF({ respostas: { ...form.respostas, [c.id]: e.target.value } })} />
                       ) : (
-                      <select className="input" aria-label={c.pergunta} value={form.respostas[c.id] ?? ''}
-                        onChange={(e) => setF({ respostas: { ...form.respostas, [c.id]: e.target.value } })}>
-                        <option value="">Selecione…</option>
+                      <div role="radiogroup" aria-label={c.pergunta} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         {c.opcoes.map((o) => (
-                          <option key={o} value={o}>{o}</option>
+                          <label key={o} className="opcao-extra">
+                            <input type="radio" name={'extra-' + c.id} value={o}
+                              checked={form.respostas[c.id] === o}
+                              onChange={() => setF({ respostas: { ...form.respostas, [c.id]: o } })} />
+                            <span>{o}</span>
+                          </label>
                         ))}
-                      </select>
+                        {!c.obrigatorio && form.respostas[c.id] && (
+                          <button type="button" className="btn btn-default btn-xs" style={{ alignSelf: 'flex-start' }}
+                            onClick={() => setF({ respostas: { ...form.respostas, [c.id]: '' } })}>
+                            Limpar resposta
+                          </button>
+                        )}
+                      </div>
                       )}
                     </Campo>
                   ))}

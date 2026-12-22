@@ -13,6 +13,37 @@
 .form-inscricao p {
   font-size: 15px;
 }
+/* Links e palavras longas (ex.: link do grupo na descrição) quebram a linha em
+   vez de estourar a largura no celular. */
+.form-inscricao {
+  overflow-wrap: anywhere;
+}
+.form-inscricao a.link-texto {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+/* Pergunta extra de lista: opções em radio, com o texto quebrando linha. */
+.form-inscricao .opcao-extra {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.form-inscricao .opcao-extra input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--color-primary);
+}
+.form-inscricao .opcao-extra:has(input:checked) {
+  border-color: var(--color-primary);
+}
 
 html,
 body {
