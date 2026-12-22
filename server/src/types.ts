@@ -157,6 +157,9 @@ export interface Retiro {
   /** Grupo do WhatsApp exibido ao finalizar a inscrição (botão com o link). */
   whatsappAtivo: boolean
   whatsappLink: string
+  /** WhatsApp de quem recebe os comprovantes (número com DDD ou link). */
+  comprovanteWhatsAtivo: boolean
+  comprovanteWhats: string
   /** Perguntas extras (selects) do formulário de inscrição. */
   camposExtras: CampoExtra[]
   /** Textos do template do retiro no formulário (vazio = texto padrão). */

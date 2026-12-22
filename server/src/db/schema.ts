@@ -56,6 +56,10 @@ export const retiros = pgTable('retiros', {
    *  botão com o link do grupo. */
   whatsappAtivo: boolean('whatsapp_ativo').notNull().default(false),
   whatsappLink: text('whatsapp_link').notNull().default(''),
+  /** Botão "Enviar comprovante no WhatsApp" na inscrição finalizada: número
+   *  (com DDD) ou link do WhatsApp de quem recebe os comprovantes. */
+  comprovanteWhatsAtivo: boolean('comprovante_whats_ativo').notNull().default(false),
+  comprovanteWhats: text('comprovante_whats').notNull().default(''),
   /** Perguntas extras (selects) do formulário público. */
   camposExtras: jsonb('campos_extras').$type<CampoExtra[]>().notNull().default([]),
   /** Textos do template do retiro no formulário público (título, descrição e

@@ -187,7 +187,7 @@ export function RetirosView() {
   const abrirNovoRetiro = () =>
     setModal({
       type: 'retiro', novo: true, nome: '', inicio: '', fim: '', valor: '260', max: '45', local: '', saida: '', tipoEvento: 'retiro', descricao: '', linkPagamento: '', bannerId: null,
-      pixProprio: false, pixChave: '', pixInfo: '', pixQrId: null, whatsappAtivo: false, whatsappLink: '', camposExtras: [],
+      pixProprio: false, pixChave: '', pixInfo: '', pixQrId: null, whatsappAtivo: false, whatsappLink: '', comprovanteWhatsAtivo: false, comprovanteWhats: '', camposExtras: [],
       formTitulo: appConfig.formulario.subtitulo,
       formDescricao: appConfig.formulario.descricao,
       formVersiculo: appConfig.formulario.versiculo,
@@ -221,6 +221,8 @@ export function RetirosView() {
       pixQrId: state.retiro.pixQrId ?? null,
       whatsappAtivo: !!state.retiro.whatsappAtivo,
       whatsappLink: state.retiro.whatsappLink ?? '',
+      comprovanteWhatsAtivo: !!state.retiro.comprovanteWhatsAtivo,
+      comprovanteWhats: state.retiro.comprovanteWhats ?? '',
       camposExtras: state.retiro.camposExtras ?? [],
       bannerId: state.retiro.bannerId,
       // Mostra o texto em uso: o personalizado ou, se vazio, o padrão.

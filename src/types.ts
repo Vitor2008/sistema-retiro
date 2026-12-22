@@ -205,6 +205,10 @@ export interface Retiro {
    *  botão com o link do grupo. */
   whatsappAtivo?: boolean
   whatsappLink?: string
+  /** Botão "Enviar comprovante no WhatsApp" na inscrição finalizada: número
+   *  (com DDD) ou link do WhatsApp de quem recebe os comprovantes. */
+  comprovanteWhatsAtivo?: boolean
+  comprovanteWhats?: string
   /** Perguntas extras (selects) do formulário de inscrição. */
   camposExtras?: CampoExtra[]
   /** Textos do template do retiro no formulário público (título, descrição e
@@ -300,6 +304,8 @@ export interface ModalRetiro {
   pixQrId: string | null
   whatsappAtivo: boolean
   whatsappLink: string
+  comprovanteWhatsAtivo: boolean
+  comprovanteWhats: string
   camposExtras: CampoExtra[]
   bannerId: string | null
   formTitulo: string

@@ -125,6 +125,8 @@ export const snapshotRepository = {
           // Ausente (aparelho com versão antiga em cache) = mantém o que está gravado.
           whatsappAtivo: r.whatsappAtivo,
           whatsappLink: r.whatsappLink === undefined ? undefined : String(r.whatsappLink).trim(),
+          comprovanteWhatsAtivo: r.comprovanteWhatsAtivo,
+          comprovanteWhats: r.comprovanteWhats === undefined ? undefined : String(r.comprovanteWhats).trim(),
           camposExtras: r.camposExtras ? normalizarCamposExtras(r.camposExtras) : undefined,
           formTitulo: r.formTitulo ?? '',
           formDescricao: r.formDescricao ?? '',

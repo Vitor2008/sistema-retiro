@@ -8,6 +8,7 @@ import { useAuth } from '../../store/AuthContext'
 import { useRetiro } from '../../store/RetiroContext'
 import { useActions } from '../../store/useActions'
 import { ofertado, pago, porId, statusPag, valorCheio, valorInscricao } from '../../store/selectors'
+import { whatsappHref } from '../../lib/whatsapp'
 import type { ModalDetalhes } from '../../types'
 
 /** 'YYYY-MM-DD' → 'DD/MM/AAAA'. */
@@ -48,16 +49,6 @@ const insInfo: Record<string, [string, string]> = {
 
 const labelStyle: React.CSSProperties = { fontSize: 11, color: 'var(--fg-muted)' }
 const valorStyle: React.CSSProperties = { fontSize: 13, fontWeight: 500 }
-
-/** Monta o link wa.me a partir do telefone digitado. Remove máscara e prefixa
- *  o DDI 55 (Brasil) quando o número vier só com DDD + número. Retorna '' se
- *  não houver dígitos suficientes para um número válido. */
-function whatsappHref(tel: string): string {
-  const dig = (tel || '').replace(/\D/g, '')
-  if (dig.length < 10) return ''
-  const comDDI = dig.startsWith('55') && dig.length >= 12 ? dig : '55' + dig
-  return 'https://wa.me/' + comDDI
-}
 
 /** Telefone como link para abrir a conversa no WhatsApp. Cor padrão do texto;
  *  fica verde só no hover. Ícone à direita. */

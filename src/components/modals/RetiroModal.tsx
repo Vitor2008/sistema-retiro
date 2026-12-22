@@ -7,6 +7,7 @@ import { appConfig } from '../../config'
 import { useViewport } from '../../hooks/useViewport'
 import { fmtData } from '../../lib/format'
 import { limparCamposExtras } from '../../lib/camposExtras'
+import { whatsappContatoHref } from '../../lib/whatsapp'
 import { fileService } from '../../services/fileService'
 import { useRetiro } from '../../store/RetiroContext'
 import { useRetiroSelection } from '../../store/RetiroSelection'
@@ -117,6 +118,11 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
       toast('Informe o link do grupo do WhatsApp (começando com https://) ou desmarque a opção.')
       return
     }
+    const comprovanteWhats = modal.comprovanteWhats.trim()
+    if (modal.comprovanteWhatsAtivo && !whatsappContatoHref(comprovanteWhats)) {
+      toast('Informe o WhatsApp de quem recebe os comprovantes (número com DDD ou link) ou desmarque a opção.')
+      return
+    }
     const camposExtras = limparCamposExtras(modal.camposExtras)
     if (camposExtras.some((c) => !c.pergunta || (c.tipo !== 'texto' && c.opcoes.length < 2))) {
       toast('Cada pergunta extra precisa do enunciado e, se for lista, de pelo menos 2 opções.')
@@ -146,6 +152,8 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
         pixQrId: modal.pixQrId,
         whatsappAtivo: modal.whatsappAtivo,
         whatsappLink,
+        comprovanteWhatsAtivo: modal.comprovanteWhatsAtivo,
+        comprovanteWhats,
         camposExtras,
         bannerId: modal.bannerId,
         formTitulo: modal.formTitulo.trim(),
@@ -425,6 +433,33 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
               />
               <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>
                 Aparece como botão “Entrar no grupo do WhatsApp” na mensagem de inscrição recebida.
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={modal.comprovanteWhatsAtivo}
+              onChange={(e) => patchModal({ comprovanteWhatsAtivo: e.target.checked })}
+              style={{ width: 16, height: 16, accentColor: 'var(--color-primary)' }}
+            />
+            Mostrar botão “Enviar comprovante no WhatsApp” ao finalizar a inscrição
+          </label>
+          {modal.comprovanteWhatsAtivo && (
+            <div style={{ marginTop: 8 }}>
+              <label style={label} htmlFor="evento-comprovante-whats">WhatsApp de quem recebe os comprovantes</label>
+              <input
+                id="evento-comprovante-whats"
+                className="input"
+                value={modal.comprovanteWhats}
+                onChange={(e) => patchModal({ comprovanteWhats: e.target.value })}
+                placeholder="(61) 99999-9999 ou https://wa.me/..."
+              />
+              <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>
+                Número com DDD ou link do WhatsApp. Com o número, a conversa já abre com uma mensagem com o nome do inscrito e do evento.
               </div>
             </div>
           )}

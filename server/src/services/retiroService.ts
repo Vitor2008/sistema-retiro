@@ -68,6 +68,8 @@ export const retiroService = {
       throw new Error('Informe a chave PIX do evento.')
     if (input.whatsappAtivo && !String(input.whatsappLink ?? '').trim())
       throw new Error('Informe o link do grupo do WhatsApp.')
+    if (input.comprovanteWhatsAtivo && !String(input.comprovanteWhats ?? '').trim())
+      throw new Error('Informe o WhatsApp de quem recebe os comprovantes.')
     const id = uid()
     const slug = await slugUnico(slugify(input.nome))
     const retiro: Retiro = {
@@ -89,6 +91,8 @@ export const retiroService = {
       pixQrId: input.pixQrId ?? null,
       whatsappAtivo: !!input.whatsappAtivo,
       whatsappLink: String(input.whatsappLink ?? '').trim(),
+      comprovanteWhatsAtivo: !!input.comprovanteWhatsAtivo,
+      comprovanteWhats: String(input.comprovanteWhats ?? '').trim(),
       camposExtras: normalizarCamposExtras(input.camposExtras),
       formTitulo: input.formTitulo ?? '',
       formDescricao: input.formDescricao ?? '',

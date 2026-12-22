@@ -15,6 +15,7 @@ import { Cartao, ConteudoEvento, Hero } from '../components/FormularioTopo'
 import { appConfig } from '../config'
 import { MAX_RESPOSTA_TEXTO } from '../lib/camposExtras'
 import { fmt, fmtData } from '../lib/format'
+import { whatsappContatoHref } from '../lib/whatsapp'
 import type { CampoExtra, DormeChacara, FormaPagamento, Genero, TipoInscricao, Vez } from '../types'
 
 const BASE_URL =
@@ -35,6 +36,8 @@ interface RetiroPublico {
   pix?: { chave: string; info: string; qrId: string | null } | null
   /** Link do grupo do WhatsApp (botão na tela final); null/ausente = sem botão. */
   whatsappLink?: string | null
+  /** WhatsApp de quem recebe os comprovantes (número ou link); null/ausente = sem botão. */
+  comprovanteWhats?: string | null
   camposExtras?: CampoExtra[]
   /** Textos do template (vazio = padrão do app). */
   formTitulo?: string
@@ -286,6 +289,12 @@ export function InscricaoPublica() {
                 Sua inscrição está <b>pendente de confirmação</b>. A confirmação acontece no
                 check-in presencial do evento.
               </p>
+              {retiro?.comprovanteWhats && whatsappContatoHref(retiro.comprovanteWhats) && (
+                <p style={{ marginTop: 8 }}>
+                  Se ainda não enviou, mande o <b>comprovante de pagamento</b> pelo WhatsApp no botão
+                  “Enviar comprovante no WhatsApp” abaixo.
+                </p>
+              )}
               {retiro?.whatsappLink && (
                 <a
                   href={retiro.whatsappLink}
@@ -295,6 +304,20 @@ export function InscricaoPublica() {
                   style={{ marginTop: 20, width: '100%', justifyContent: 'center', padding: 12, background: '#25D366', borderColor: '#25D366', color: '#fff' }}
                 >
                   Entrar no grupo do WhatsApp
+                </a>
+              )}
+              {retiro?.comprovanteWhats && whatsappContatoHref(retiro.comprovanteWhats) && (
+                <a
+                  href={whatsappContatoHref(
+                    retiro.comprovanteWhats,
+                    `Olá! Segue o comprovante de pagamento da inscrição de ${form.nome.trim()} no ${retiro.nome}.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                  style={{ marginTop: 10, width: '100%', justifyContent: 'center', padding: 12, borderColor: '#25D366', color: '#128C7E' }}
+                >
+                  Enviar comprovante no WhatsApp
                 </a>
               )}
               <button

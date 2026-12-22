@@ -62,6 +62,8 @@ publicRoutes.get('/retiro/:slug', async (req, res, next) => {
       pix: r.pixProprio && r.pixChave ? { chave: r.pixChave, info: r.pixInfo, qrId: r.pixQrId } : null,
       // null = sem botão do grupo do WhatsApp na tela de inscrição finalizada.
       whatsappLink: r.whatsappAtivo && r.whatsappLink ? r.whatsappLink : null,
+      // null = sem botão "Enviar comprovante no WhatsApp".
+      comprovanteWhats: r.comprovanteWhatsAtivo && r.comprovanteWhats ? r.comprovanteWhats : null,
       camposExtras: r.camposExtras,
       formTitulo: r.formTitulo,
       formDescricao: r.formDescricao,
