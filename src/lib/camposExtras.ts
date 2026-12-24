@@ -13,13 +13,31 @@ export function novoCampoExtra(tipo: 'select' | 'texto'): CampoExtra {
   }
 }
 
-/** Remove espaços, opções vazias e repetidas antes de salvar. */
+/** Remove espaços, opções vazias e repetidas antes de salvar. Na pergunta que
+ *  define o valor, guarda só os preços das opções que existem. */
 export function limparCamposExtras(campos: CampoExtra[]): CampoExtra[] {
-  return campos.map((c) => ({
-    ...c,
-    pergunta: c.pergunta.trim(),
-    opcoes: c.tipo === 'texto' ? [] : Array.from(new Set(c.opcoes.map((o) => o.trim()).filter(Boolean))),
-  }))
+  return campos.map((c) => {
+    const opcoes = c.tipo === 'texto' ? [] : Array.from(new Set(c.opcoes.map((o) => o.trim()).filter(Boolean)))
+    const { defineValor: _d, valores: _v, ...base } = c
+    if (!c.defineValor || c.tipo === 'texto') return { ...base, pergunta: c.pergunta.trim(), opcoes }
+    const valores: Record<string, number> = {}
+    for (const o of opcoes) if (typeof c.valores?.[o] === 'number') valores[o] = c.valores[o]
+    return { ...base, pergunta: c.pergunta.trim(), opcoes, obrigatorio: true, defineValor: true, valores }
+  })
+}
+
+/** A pergunta (lista) cujas opções definem o valor da inscrição, se houver. */
+export function campoDeValor(campos: CampoExtra[] | undefined): CampoExtra | null {
+  return (campos ?? []).find((c) => c.defineValor && c.tipo !== 'texto' && c.valores) ?? null
+}
+
+/** Preço da opção escolhida ({ [idDaPergunta]: resposta }). null = sem pergunta
+ *  de valor ou opção ainda não escolhida. */
+export function valorDaOpcao(campos: CampoExtra[] | undefined, respostas: Record<string, string>): number | null {
+  const campo = campoDeValor(campos)
+  if (!campo) return null
+  const v = campo.valores?.[respostas[campo.id] ?? '']
+  return typeof v === 'number' ? v : null
 }
 
 /** Perguntas do evento com a resposta do inscrito ('' = não respondeu). As já

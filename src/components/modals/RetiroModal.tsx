@@ -6,7 +6,7 @@ import { CamposExtrasEditor } from './CamposExtrasEditor'
 import { appConfig } from '../../config'
 import { useViewport } from '../../hooks/useViewport'
 import { fmtData } from '../../lib/format'
-import { limparCamposExtras } from '../../lib/camposExtras'
+import { campoDeValor, limparCamposExtras } from '../../lib/camposExtras'
 import { whatsappContatoHref } from '../../lib/whatsapp'
 import { fileService } from '../../services/fileService'
 import { useRetiro } from '../../store/RetiroContext'
@@ -128,6 +128,11 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
       toast('Cada pergunta extra precisa do enunciado e, se for lista, de pelo menos 2 opções.')
       return
     }
+    const deValor = campoDeValor(camposExtras)
+    if (deValor && deValor.opcoes.some((o) => typeof deValor.valores?.[o] !== 'number')) {
+      toast(`Informe o valor de cada opção em "${deValor.pergunta}" ou desmarque "define o valor da inscrição".`)
+      return
+    }
     if (!modal.novo) {
       salvarRetiro()
       return
@@ -219,6 +224,11 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
           <div>
             <label style={label}>Valor da inscrição (R$)</label>
             <input className="input" type="number" min="0" value={modal.valor} onChange={(e) => patchModal({ valor: e.target.value })} />
+            {campoDeValor(modal.camposExtras) && (
+              <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>
+                O valor vem da opção escolhida em “{campoDeValor(modal.camposExtras)!.pergunta || 'pergunta extra'}”. Este vale só para inscrições sem opção (ex.: lançadas pelo painel).
+              </div>
+            )}
           </div>
           <div>
             <label style={label}>Máximo de inscrições</label>

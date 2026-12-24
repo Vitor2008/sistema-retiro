@@ -58,6 +58,11 @@ export interface CampoExtra {
   /** Vazio quando a resposta é em texto. */
   opcoes: string[]
   obrigatorio: boolean
+  /** Lista cujas opções definem o valor da inscrição (ex.: dias do evento).
+   *  No máximo uma por evento; é sempre obrigatória. */
+  defineValor?: boolean
+  /** Preço de cada opção ({ [opção]: valor }), quando defineValor. */
+  valores?: Record<string, number>
 }
 
 /** Resposta a uma pergunta extra. Guarda o texto da pergunta para continuar

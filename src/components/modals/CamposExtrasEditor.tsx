@@ -1,12 +1,37 @@
 import { novoCampoExtra } from '../../lib/camposExtras'
 import type { CampoExtra } from '../../types'
 
+/** Opções sem espaços, vazias ou repetidas (as que vão ser salvas). */
+function opcoesUnicas(opcoes: string[]): string[] {
+  return Array.from(new Set(opcoes.map((o) => o.trim()).filter(Boolean)))
+}
+
 const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 5 }
 
 /** Editor das perguntas extras (lista de opções ou texto) do formulário de inscrição. */
 export function CamposExtrasEditor({ campos, onChange }: { campos: CampoExtra[]; onChange: (c: CampoExtra[]) => void }) {
   const alterar = (id: string, parcial: Partial<CampoExtra>) =>
     onChange(campos.map((c) => (c.id === id ? { ...c, ...parcial } : c)))
+
+  /** Só uma pergunta define o valor: marcar uma desmarca as outras. */
+  const marcarDefineValor = (id: string, on: boolean) =>
+    onChange(
+      campos.map((c) =>
+        c.id === id
+          ? { ...c, defineValor: on, valores: c.valores ?? {}, obrigatorio: on ? true : c.obrigatorio }
+          : on
+            ? { ...c, defineValor: false }
+            : c,
+      ),
+    )
+
+  const alterarPreco = (c: CampoExtra, opcao: string, texto: string) => {
+    const valores = { ...(c.valores ?? {}) }
+    const v = Number(texto)
+    if (texto.trim() === '' || !Number.isFinite(v) || v < 0) delete valores[opcao]
+    else valores[opcao] = Math.round(v * 100) / 100
+    alterar(c.id, { valores })
+  }
 
   return (
     <div>
@@ -58,11 +83,50 @@ export function CamposExtrasEditor({ campos, onChange }: { campos: CampoExtra[];
                 placeholder={'P\nM\nG'}
               />
             </div>}
+            {c.tipo !== 'texto' && (
+              <div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={!!c.defineValor}
+                    onChange={(e) => marcarDefineValor(c.id, e.target.checked)}
+                    style={{ width: 16, height: 16, accentColor: 'var(--color-primary)' }}
+                  />
+                  Esta pergunta define o valor da inscrição
+                </label>
+                {c.defineValor && (
+                  <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {opcoesUnicas(c.opcoes).map((o) => (
+                      <div key={o} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 130px', gap: 8, alignItems: 'center' }}>
+                        <span style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{o}</span>
+                        <input
+                          className="input"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          aria-label={'Valor de ' + o}
+                          placeholder="R$"
+                          defaultValue={c.valores?.[o] ?? ''}
+                          onChange={(e) => alterarPreco(c, o, e.target.value)}
+                        />
+                      </div>
+                    ))}
+                    {!opcoesUnicas(c.opcoes).length && (
+                      <div style={{ fontSize: 11, color: 'var(--fg-muted)' }}>Escreva as opções acima para definir o valor de cada uma.</div>
+                    )}
+                    <div style={{ fontSize: 11, color: 'var(--fg-muted)' }}>
+                      O valor da opção escolhida vira o valor da inscrição e aparece no “Investimento” do formulário.
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: c.defineValor ? 'default' : 'pointer' }}>
                 <input
                   type="checkbox"
-                  checked={c.obrigatorio}
+                  checked={c.obrigatorio || !!c.defineValor}
+                  disabled={!!c.defineValor}
                   onChange={(e) => alterar(c.id, { obrigatorio: e.target.checked })}
                   style={{ width: 16, height: 16, accentColor: 'var(--color-primary)' }}
                 />

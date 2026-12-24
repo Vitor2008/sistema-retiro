@@ -13,7 +13,7 @@ import { useParams } from 'react-router-dom'
 import { Loader } from '../components/Loader'
 import { Cartao, ConteudoEvento, Hero } from '../components/FormularioTopo'
 import { appConfig } from '../config'
-import { MAX_RESPOSTA_TEXTO } from '../lib/camposExtras'
+import { MAX_RESPOSTA_TEXTO, campoDeValor, valorDaOpcao } from '../lib/camposExtras'
 import { fmt, fmtData } from '../lib/format'
 import { whatsappContatoHref } from '../lib/whatsapp'
 import type { CampoExtra, DormeChacara, FormaPagamento, Genero, TipoInscricao, Vez } from '../types'
@@ -164,6 +164,10 @@ export function InscricaoPublica() {
       }
     : { chave: cfg.pixChave, info: cfg.pixInfo, qrUrl: cfg.qrCodeUrl }
   const camposExtras = retiro?.camposExtras ?? []
+  // Evento com valor por opção (ex.: dias): o investimento acompanha a escolha.
+  const perguntaValor = campoDeValor(camposExtras)
+  const valorEscolhido = valorDaOpcao(camposExtras, form.respostas)
+  const menorValor = perguntaValor ? Math.min(...Object.values(perguntaValor.valores ?? {})) : null
 
   const copiarPix = () => {
     navigator.clipboard?.writeText(pix.chave).catch(() => {})
@@ -490,7 +494,12 @@ export function InscricaoPublica() {
                             <input type="radio" name={'extra-' + c.id} value={o}
                               checked={form.respostas[c.id] === o}
                               onChange={() => setF({ respostas: { ...form.respostas, [c.id]: o } })} />
-                            <span>{o}</span>
+                            <span>
+                              {o}
+                              {c.defineValor && typeof c.valores?.[o] === 'number' && (
+                                <b style={{ whiteSpace: 'nowrap' }}> — {fmt(c.valores[o])}</b>
+                              )}
+                            </span>
                           </label>
                         ))}
                         {!c.obrigatorio && form.respostas[c.id] && (
@@ -512,7 +521,23 @@ export function InscricaoPublica() {
               <Cartao>
                 <h3 style={{ marginBottom: 12 }}>Pagamento</h3>
                 <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 12 }}>
-                  Investimento: <span style={{ color: 'var(--color-primary)' }}>{fmt(retiro.valor)}</span> por pessoa
+                  {valorEscolhido != null || !perguntaValor ? (
+                    <>
+                      Investimento: <span style={{ color: 'var(--color-primary)' }}>{fmt(valorEscolhido ?? retiro.valor)}</span> por pessoa
+                      {valorEscolhido != null && (
+                        <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--fg-muted)', marginTop: 2 }}>
+                          {perguntaValor!.pergunta}: {form.respostas[perguntaValor!.id]}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      Investimento: a partir de <span style={{ color: 'var(--color-primary)' }}>{fmt(menorValor ?? retiro.valor)}</span> por pessoa
+                      <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--fg-muted)', marginTop: 2 }}>
+                        Escolha uma opção em “{perguntaValor.pergunta}” para ver o valor.
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <Campo label="Forma de pagamento *" erro={erros.forma ? 'Selecione a forma de pagamento.' : ''}>

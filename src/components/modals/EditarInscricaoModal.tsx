@@ -1,4 +1,5 @@
-import { MAX_RESPOSTA_TEXTO } from '../../lib/camposExtras'
+import { MAX_RESPOSTA_TEXTO, campoDeValor } from '../../lib/camposExtras'
+import { fmt } from '../../lib/format'
 import { useRetiro } from '../../store/RetiroContext'
 import { useActions } from '../../store/useActions'
 import type { DormeChacara, FormaPagamento, Genero, ModalEditarInscricao, TipoInscricao, Vez } from '../../types'
@@ -142,11 +143,22 @@ export function EditarInscricaoModal({ modal }: { modal: ModalEditarInscricao })
               <select
                 className="input"
                 value={atual}
-                onChange={(e) => set({ respostas: { ...modal.respostas, [c.id]: e.target.value } })}
+                onChange={(e) => {
+                  const o = e.target.value
+                  const preco = c.defineValor ? c.valores?.[o] : undefined
+                  // Pergunta que define o valor: trocar a opção já leva o preço dela.
+                  set({
+                    respostas: { ...modal.respostas, [c.id]: o },
+                    ...(typeof preco === 'number' ? { valor: String(preco) } : {}),
+                  })
+                }}
               >
                 <option value="">Selecione…</option>
                 {opcoes.map((o) => (
-                  <option key={o} value={o}>{o}</option>
+                  <option key={o} value={o}>
+                    {o}
+                    {c.defineValor && typeof c.valores?.[o] === 'number' ? ' — ' + fmt(c.valores[o]) : ''}
+                  </option>
                 ))}
               </select>
               )}
@@ -166,6 +178,7 @@ export function EditarInscricaoModal({ modal }: { modal: ModalEditarInscricao })
           />
           <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 4 }}>
             Valor travado nesta inscrição. Alterar o valor do evento não muda inscrições já feitas.
+            {campoDeValor(state.retiro.camposExtras) && ' Trocar a opção em “' + campoDeValor(state.retiro.camposExtras)!.pergunta + '” atualiza este valor.'}
           </div>
         </div>
       </div>

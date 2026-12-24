@@ -15,7 +15,7 @@ import { conducaoRepository, lideresRepository } from '../repositories/listaRepo
 import { lojaRepository } from '../repositories/lojaRepository.js'
 import { retiroRepository } from '../repositories/retiroRepository.js'
 import { inscritoService } from '../services/inscritoService.js'
-import { validarRespostasExtras } from '../services/camposExtras.js'
+import { validarRespostasExtras, valorPelaOpcao } from '../services/camposExtras.js'
 import type { Inscrito, LojaPedido, RespostaExtra } from '../types.js'
 
 export const publicRoutes = Router()
@@ -311,7 +311,9 @@ publicRoutes.post('/inscricao/:slug', async (req, res, next) => {
       tipo,
       idade,
       dataNascimento,
-      valor: r.valor,
+      // Evento com valor por opção (ex.: dias): vale o preço da opção escolhida,
+      // calculado aqui (o formulário não envia o valor).
+      valor: valorPelaOpcao(r.camposExtras, respostasExtras) ?? r.valor,
       vez,
       dormeChacara,
       lider,

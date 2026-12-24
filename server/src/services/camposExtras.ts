@@ -25,9 +25,35 @@ export function normalizarCamposExtras(entrada: unknown): CampoExtra[] {
           )
     if (!id || ids.has(id) || !pergunta || (tipo === 'select' && !opcoes.length)) continue
     ids.add(id)
-    campos.push({ id, pergunta, tipo, opcoes, obrigatorio: c.obrigatorio !== false })
+    const campo: CampoExtra = { id, pergunta, tipo, opcoes, obrigatorio: c.obrigatorio !== false }
+    // Pergunta que define o valor: só uma por evento, só em lista e só se todas
+    // as opções tiverem preço. Sempre obrigatória.
+    if (c.defineValor && tipo === 'select' && !campos.some((x) => x.defineValor)) {
+      const brutos = (c.valores && typeof c.valores === 'object' ? c.valores : {}) as Record<string, unknown>
+      const valores: Record<string, number> = {}
+      for (const o of opcoes) {
+        const v = Number(brutos[o])
+        if (brutos[o] !== null && brutos[o] !== '' && Number.isFinite(v) && v >= 0) valores[o] = Math.round(v * 100) / 100
+      }
+      if (opcoes.every((o) => o in valores)) {
+        campo.defineValor = true
+        campo.valores = valores
+        campo.obrigatorio = true
+      }
+    }
+    campos.push(campo)
   }
   return campos
+}
+
+/** Valor da inscrição pela opção escolhida na pergunta que define o valor.
+ *  null = o evento não tem essa pergunta (vale o valor do evento). */
+export function valorPelaOpcao(campos: CampoExtra[], respostas: RespostaExtra[]): number | null {
+  const campo = campos.find((c) => c.defineValor && c.valores)
+  if (!campo) return null
+  const resposta = respostas.find((r) => r.id === campo.id)?.resposta ?? ''
+  const v = campo.valores?.[resposta]
+  return typeof v === 'number' ? v : null
 }
 
 /** Valida as respostas ({ [idDaPergunta]: resposta }) contra as perguntas do
