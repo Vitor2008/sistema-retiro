@@ -63,6 +63,9 @@ export interface CampoExtra {
   defineValor?: boolean
   /** Preço de cada opção ({ [opção]: valor }), quando defineValor. */
   valores?: Record<string, number>
+  /** Link de pagamento (cartão) de cada opção ({ [opção]: url }), quando
+   *  defineValor. Opção sem link usa o link de pagamento do evento. */
+  links?: Record<string, string>
 }
 
 /** Resposta a uma pergunta extra. Guarda o texto da pergunta para continuar

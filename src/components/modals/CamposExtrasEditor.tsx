@@ -25,6 +25,9 @@ export function CamposExtrasEditor({ campos, onChange }: { campos: CampoExtra[];
       ),
     )
 
+  const alterarLink = (c: CampoExtra, opcao: string, texto: string) =>
+    alterar(c.id, { links: { ...(c.links ?? {}), [opcao]: texto } })
+
   const alterarPreco = (c: CampoExtra, opcao: string, texto: string) => {
     const valores = { ...(c.valores ?? {}) }
     const v = Number(texto)
@@ -97,17 +100,27 @@ export function CamposExtrasEditor({ campos, onChange }: { campos: CampoExtra[];
                 {c.defineValor && (
                   <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
                     {opcoesUnicas(c.opcoes).map((o) => (
-                      <div key={o} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 130px', gap: 8, alignItems: 'center' }}>
-                        <span style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{o}</span>
+                      <div key={o} style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingBottom: 8, borderBottom: '1px dashed var(--border-default)' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 130px', gap: 8, alignItems: 'center' }}>
+                          <span style={{ fontSize: 13, fontWeight: 600, overflowWrap: 'anywhere' }}>{o}</span>
+                          <input
+                            className="input"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            aria-label={'Valor de ' + o}
+                            placeholder="R$"
+                            defaultValue={c.valores?.[o] ?? ''}
+                            onChange={(e) => alterarPreco(c, o, e.target.value)}
+                          />
+                        </div>
                         <input
                           className="input"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          aria-label={'Valor de ' + o}
-                          placeholder="R$"
-                          defaultValue={c.valores?.[o] ?? ''}
-                          onChange={(e) => alterarPreco(c, o, e.target.value)}
+                          type="url"
+                          aria-label={'Link de pagamento (cartão) de ' + o}
+                          placeholder="Link de pagamento com cartão desta opção (opcional)"
+                          value={c.links?.[o] ?? ''}
+                          onChange={(e) => alterarLink(c, o, e.target.value)}
                         />
                       </div>
                     ))}
@@ -116,6 +129,8 @@ export function CamposExtrasEditor({ campos, onChange }: { campos: CampoExtra[];
                     )}
                     <div style={{ fontSize: 11, color: 'var(--fg-muted)' }}>
                       O valor da opção escolhida vira o valor da inscrição e aparece no “Investimento” do formulário.
+                      No cartão, o botão “Pagar com cartão” usa o link da opção escolhida; sem link, usa o link de
+                      pagamento do evento. No PIX nada muda.
                     </div>
                   </div>
                 )}

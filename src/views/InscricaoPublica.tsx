@@ -13,7 +13,7 @@ import { useParams } from 'react-router-dom'
 import { Loader } from '../components/Loader'
 import { Cartao, ConteudoEvento, Hero } from '../components/FormularioTopo'
 import { appConfig } from '../config'
-import { MAX_RESPOSTA_TEXTO, campoDeValor, valorDaOpcao } from '../lib/camposExtras'
+import { MAX_RESPOSTA_TEXTO, campoDeValor, linkDaOpcao, valorDaOpcao } from '../lib/camposExtras'
 import { fmt, fmtData } from '../lib/format'
 import { whatsappContatoHref } from '../lib/whatsapp'
 import type { CampoExtra, DormeChacara, FormaPagamento, Genero, TipoInscricao, Vez } from '../types'
@@ -167,6 +167,11 @@ export function InscricaoPublica() {
   // Evento com valor por opção (ex.: dias): o investimento acompanha a escolha.
   const perguntaValor = campoDeValor(camposExtras)
   const valorEscolhido = valorDaOpcao(camposExtras, form.respostas)
+  // Cartão: link da opção escolhida; sem link próprio, o link do evento.
+  const linkCartao = linkDaOpcao(camposExtras, form.respostas) || retiro?.linkPagamento || cfg.linkPagamento
+  // Opções com links diferentes: só mostra o botão depois da escolha.
+  const aguardaOpcaoCartao =
+    !!perguntaValor && Object.keys(perguntaValor.links ?? {}).length > 0 && valorEscolhido == null
   const menorValor = perguntaValor ? Math.min(...Object.values(perguntaValor.valores ?? {})) : null
 
   const copiarPix = () => {
@@ -571,8 +576,12 @@ export function InscricaoPublica() {
 
                 {form.forma === 'Cartão' && (
                   <div style={{ marginTop: 14 }}>
-                    {retiro.linkPagamento || cfg.linkPagamento ? (
-                      <a href={retiro.linkPagamento || cfg.linkPagamento} target="_blank" rel="noopener noreferrer"
+                    {aguardaOpcaoCartao ? (
+                      <div style={{ fontSize: 12, color: 'var(--fg-muted)', background: 'var(--bg-app)', border: '1px solid var(--border-default)', borderRadius: 8, padding: '10px 12px' }}>
+                        Escolha uma opção em “{perguntaValor!.pergunta}” para ver o link de pagamento.
+                      </div>
+                    ) : linkCartao ? (
+                      <a href={linkCartao} target="_blank" rel="noopener noreferrer"
                         className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', padding: 12 }}>
                         Pagar com cartão (débito/crédito)
                       </a>

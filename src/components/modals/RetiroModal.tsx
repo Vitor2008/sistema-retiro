@@ -133,6 +133,11 @@ export function RetiroModal({ modal }: { modal: ModalRetiro }) {
       toast(`Informe o valor de cada opção em "${deValor.pergunta}" ou desmarque "define o valor da inscrição".`)
       return
     }
+    const linkRuim = deValor && Object.entries(deValor.links ?? {}).find(([, url]) => !/^https?:\/\/\S+$/i.test(url))
+    if (linkRuim) {
+      toast(`O link de pagamento de "${linkRuim[0]}" precisa começar com https://.`)
+      return
+    }
     if (!modal.novo) {
       salvarRetiro()
       return

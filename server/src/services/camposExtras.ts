@@ -39,6 +39,13 @@ export function normalizarCamposExtras(entrada: unknown): CampoExtra[] {
         campo.defineValor = true
         campo.valores = valores
         campo.obrigatorio = true
+        const linksBrutos = (c.links && typeof c.links === 'object' ? c.links : {}) as Record<string, unknown>
+        const links: Record<string, string> = {}
+        for (const o of opcoes) {
+          const url = String(linksBrutos[o] ?? '').trim()
+          if (/^https?:\/\/\S+$/i.test(url)) links[o] = url
+        }
+        if (Object.keys(links).length) campo.links = links
       }
     }
     campos.push(campo)
